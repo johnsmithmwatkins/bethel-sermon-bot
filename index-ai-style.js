@@ -15,7 +15,7 @@ const fs = require('fs/promises');
 const fssync = require('fs');
 const os = require('os');
 const path = require('path');
-const { forThumbnail } = require('./thumbnail-title');
+const { forThumbnail, stripServicePrefix } = require('./thumbnail-title');
 
 const {
   YOUTUBE_API_KEY,
@@ -231,6 +231,7 @@ function getDisplayData(video) {
     subtitle = partInTitle[1].replace(/\b(\d+)\b/, (_, n) => normalizePartWord(parseInt(n, 10)));
     title = rawTitle.replace(partInTitle[0], '').replace(/[-–—:]+\s*$/, '').trim();
   }
+  subtitle = stripServicePrefix(subtitle);
   if (subtitle && !/^part\b/i.test(subtitle)) subtitle = `Part ${subtitle}`;
 
   return { title, speaker, subtitle };
@@ -486,8 +487,10 @@ async function main() {
     }
     if (await sermonAlreadyExists(id)) continue;
 
-    const { title, speaker, subtitle } = getDisplayData(video);
-    // Keep original sermon title in Wix, but use a clean headline in artwork.
+    const rawDisplay = getDisplayData(video);
+    const title = stripServicePrefix(rawDisplay.title) || 'Sermon';
+    const speaker = rawDisplay.speaker;
+    const subtitle = stripServicePrefix(rawDisplay.subtitle);
     const thumbnailDisplay = forThumbnail({ title, speaker, subtitle });
     const videoUrl = `https://www.youtube.com/watch?v=${id}`;
     console.log(`New sermon found: "${title}" (${videoUrl})`);
