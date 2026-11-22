@@ -1,6 +1,5 @@
 /**
- * Thumbnail-only title cleanup.
- * Preserve YouTube/Wix sermon titles; never put service labels in artwork.
+ * Remove service labels from published sermon titles and thumbnail text.
  */
 const DAY = '(?:Sunday|Monday|Tuesday|Wednesday|Thursday|Friday|Saturday)';
 const TIME = '(?:Morning|Afternoon|Evening|Night|AM|PM)';
@@ -13,6 +12,8 @@ const PREFIX = new RegExp(
   'i'
 );
 
+const SERVICE_LABEL = /\b(?:Sunday\s+Morning|Wednesday\s+Night)\b(?:\s+Service)?/gi;
+
 function stripServicePrefix(input) {
   let title = String(input || '').trim();
   // Handle "Wednesday Night:", "Sunday Morning Service:",
@@ -22,7 +23,11 @@ function stripServicePrefix(input) {
     if (result === title) break;
     title = result;
   }
-  return title;
+  return title
+    .replace(SERVICE_LABEL, '')
+    .replace(/\(\s*\)|\[\s*\]/g, '')
+    .replace(/^[\s:|–—-]+|[\s:|–—-]+$/g, '')
+    .replace(/\s{2,}/g, ' ');
 }
 
 function forThumbnail({ title, speaker, subtitle }) {
