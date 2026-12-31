@@ -479,6 +479,8 @@ async function main() {
 
   for (const video of videos) {
     const id = video.id;
+    // Canceled December 23, 2026 service. Keep its YouTube placeholder out of Wix.
+    if (id === '9Zq9-MD3RUM') continue;
     const status = video.status || {};
     if (status.privacyStatus && status.privacyStatus !== 'public') continue;
     if (EXCLUDE_TITLE_KEYWORDS.some((k) => (video.snippet.title || '').toLowerCase().includes(k))) {
